@@ -63,7 +63,7 @@ The client IP is read from Cloudflare's `CF-Connecting-IP` header, not from an a
 Requirements: Node.js 22 or later and npm.
 
 ```bash
-npm ci
+npm install --no-audit --no-fund
 npm run dev:api
 ```
 
