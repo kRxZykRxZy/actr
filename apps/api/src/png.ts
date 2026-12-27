@@ -49,15 +49,21 @@ function makeChunk(type: string, data: Uint8Array): Uint8Array {
   return out;
 }
 
+function copyArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  return buffer;
+}
+
 async function transformStream(bytes: Uint8Array, mode: "inflate" | "deflate"): Promise<Uint8Array> {
-  const source = new Blob([bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)]).stream();
+  const source = new Blob([copyArrayBuffer(bytes)]).stream();
   const transformed = source.pipeThrough(mode === "inflate" ? new DecompressionStream("deflate") : new CompressionStream("deflate"));
   const result = await new Response(transformed).arrayBuffer();
   return new Uint8Array(result);
 }
 
 async function inflateBounded(bytes: Uint8Array, maximumBytes: number): Promise<Uint8Array> {
-  const source = new Blob([bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)]).stream();
+  const source = new Blob([copyArrayBuffer(bytes)]).stream();
   const reader = source.pipeThrough(new DecompressionStream("deflate")).getReader();
   const parts: Uint8Array[] = [];
   let total = 0;

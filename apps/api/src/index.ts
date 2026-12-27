@@ -19,6 +19,12 @@ const API_PREFIX = "/api/v1";
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const MAX_INPUT_PIXELS = 4_000_000;
 const MAX_OUTPUT_PIXELS = 8_000_000;
+
+function copyArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  return buffer;
+}
 const DEFAULT_CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -93,7 +99,7 @@ async function parseUpload(request: Request): Promise<{ bytes: Uint8Array; setti
   const contentType = request.headers.get("Content-Type")?.toLowerCase() ?? "";
   const body = await readBoundedBody(request);
   if (contentType.startsWith("multipart/form-data")) {
-    const formRequest = new Request(request.url, { method: "POST", headers: request.headers, body });
+    const formRequest = new Request(request.url, { method: "POST", headers: request.headers, body: copyArrayBuffer(body) });
     const form = await formRequest.formData();
     const file = form.get("image");
     if (!(file instanceof File)) throw new Error("IMAGE_REQUIRED: Include a file field named 'image'.");
@@ -130,7 +136,7 @@ async function handleEnhance(request: Request, limit: LimitResult): Promise<Resp
       "X-ACTR-Processing-Ms": String(elapsed),
       "X-ACTR-Engine": "ACTR-0.1.0",
     }, limit);
-    return new Response(png, { status: 200, headers });
+    return new Response(copyArrayBuffer(png), { status: 200, headers });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unexpected image processing error.";
     const [code, ...rest] = message.split(":");
