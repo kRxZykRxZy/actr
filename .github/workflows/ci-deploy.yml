@@ -21,6 +21,8 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm run check
+      - name: Bundle-check the Cloudflare Worker without deploying
+        run: npx wrangler deploy --dry-run --config apps/api/wrangler.jsonc
 
   deploy-worker:
     if: github.event_name != 'pull_request'
